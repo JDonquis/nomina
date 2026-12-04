@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdministrativeUnitController;
 use App\Http\Controllers\ASICController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\CensusController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DependencyController;
 use App\Http\Controllers\JobPositionController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SyncController;
 use App\Http\Controllers\TypePersonnelController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VoterRecordController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', [LoginController::class, 'login'])->name('login');
@@ -19,6 +21,9 @@ Route::post('verify-invitation', [LoginController::class, 'checkSetPasswordToken
 Route::post('activate-account', [LoginController::class, 'setPassword']);
 
 Route::post('forgot-password', [LoginController::class, 'forgotPassword'])->name('login');
+
+Route::get('voter-records/centers', [VoterRecordController::class, 'centers']);
+Route::post('voter-records', [VoterRecordController::class, 'store']);
 
 Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
 
@@ -52,6 +57,9 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::resource('users', UserController::class)->except(['edit', 'create'])
         ->middleware('admin');
 
+    Route::post('users/{user}/resend-invitation', [UserController::class, 'resendInvitation'])
+        ->middleware('admin');
+
     Route::get('personnels/generate_report/{status}', [PersonnelController::class, 'generateReport']);
     Route::get('personnels/generate_report/hospital/{status}', [PersonnelController::class, 'generateReportWithHospital']);
 
@@ -79,7 +87,17 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::post('personnels/active/photo/{personnel}', [PersonnelController::class, 'updatePhoto']);
     Route::delete('personnels/active/{personnel}', [PersonnelController::class, 'destroy']);
 
+    Route::get('voter-records/export', [VoterRecordController::class, 'export'])
+        ->middleware('admin');
+
     Route::get('activities', [AuditLogController::class, 'index']);
+
+    // Censos (Fe de Vida y Personal Activo)
+    Route::get('censuses/export', [CensusController::class, 'export']);
+    Route::post('censuses/import', [CensusController::class, 'import']);
+    Route::get('censuses', [CensusController::class, 'index']);
+    Route::post('censuses', [CensusController::class, 'store']);
+    Route::delete('censuses/{census}', [CensusController::class, 'destroy']);
 
 
     Route::prefix('sync')->group(function () {

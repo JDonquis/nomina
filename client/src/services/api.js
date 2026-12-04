@@ -64,6 +64,7 @@ export const usersAPI = {
   createUser: (userData) => api.post("/admin/users", userData),
   updateUser: (id, userData) => api.put(`/admin/users/${id}`, userData),
   deleteUser: (id) => api.delete(`/admin/users/${id}`),
+  resendInvitation: (id) => api.post(`/admin/users/${id}/resend-invitation`),
 };
 
 export const liveProofAPI = {
@@ -172,6 +173,13 @@ export const syncAPI = {
       headers: { "Content-Type": "multipart/form-data" },
     }),
   resolve: (data) => api.post("/admin/sync/resolve", data),
+};
+
+export const voterRecordsAPI = {
+  getCenters: () => api.get("/voter-records/centers"),
+  register: (data) => api.post("/voter-records", data),
+  exportVoters: () =>
+    api.get("/admin/voter-records/export", { responseType: "blob" }),
 };
 
 export const activePersonnelAPI = {
