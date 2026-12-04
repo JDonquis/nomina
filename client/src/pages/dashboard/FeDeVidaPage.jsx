@@ -225,7 +225,7 @@ export default function FeDeVidaPage() {
     sex: "F",
     city: "Coro",
     state: "Falcón",
-    asic_id: 1,
+    asic_id: "",
     phone_number: "",
     email: "",
     municipality: "",
@@ -315,7 +315,7 @@ export default function FeDeVidaPage() {
       label: "Ubicación administrativa (ASIC)",
       type: "select",
       options: administrativeLocations,
-      required: true,
+      required: formData.to_census,
       className: "col-span-6",
     },
     {
@@ -541,6 +541,12 @@ export default function FeDeVidaPage() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+
+    if (formData.to_census && !formData.asic_id) {
+      showError("Debe seleccionar una ubicación administrativa (ASIC) para censar.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -656,8 +662,6 @@ export default function FeDeVidaPage() {
         error.response?.data?.message || error.message || "An error occurred";
       showError(errorMessage);
     }
-
-    // Call your delete API or show a confirmation dialog
   };
 
   const handleCensus = async (id) => {
